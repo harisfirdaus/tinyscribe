@@ -36,11 +36,15 @@ npm run dev:api      # wrangler pages dev (8788), run in a second terminal
 
 No auth header is required on localhost.
 
-## Browser notes
+## Browser support
 
-- **Chrome** (desktop & Android): multi-threaded WASM (4 helpers), fastest.
-- **Edge**: single-threaded by default (Edge helper-thread quirk); some AAC files fail to decode in Edge (Windows Media Foundation) — such recordings are marked `failed` with a suggestion to use Chrome. Playback & reading transcripts is fine in Edge.
-- Force thread count with `?threads=1..4`.
+| Browser | Experience |
+|---|---|
+| **Chrome** (desktop & Android) | **Recommended.** Multi-threaded WASM (4 helpers), fastest inference, most robust audio decoder. |
+| **Edge** | Works, with limitations: runs single-threaded (slower), and some AAC files fail to decode in Edge (Windows Media Foundation) — those recordings are marked `failed` with a hint to retry in Chrome. Playback and reading transcripts are fine. |
+| **Firefox / Safari** | Not tested; Safari lacks SharedArrayBuffer in some setups. |
+
+Rule of thumb: **transcribe in Chrome** — playback and reading transcripts work everywhere. For experiments you can force the thread count with `?threads=1..4`.
 
 ## Structure
 

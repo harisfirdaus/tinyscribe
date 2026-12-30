@@ -23,9 +23,7 @@ export default function DetailPage() {
   const startedRef = useRef(0);
   const [elapsed, setElapsed] = useState(0);
   const [partial, setPartial] = useState("");
-  const [debugLog, setDebugLog] = useState<string[]>([]);
   const [summary, setSummary] = useState<string | null>(null);
-  const [showDebug, setShowDebug] = useState(false);
   const [selectedLang, setSelectedLang] = useState<string>("auto");
 
   useEffect(() => {
@@ -56,7 +54,6 @@ export default function DetailPage() {
     setState("decoding");
     setProgress(0);
     setPartial("");
-    setDebugLog([]);
     setSummary(null);
 
     try {
@@ -75,7 +72,7 @@ export default function DetailPage() {
         setStage(p.stage);
         setProgress(p.progress);
         if (p.partialText) setPartial(p.partialText);
-      }, urlThreads, (info) => setDebugLog((prev) => [...prev, info]));
+      }, urlThreads);
       const transcript = result.transcript;
 
       if (transcript.words.length === 0) {
@@ -281,18 +278,6 @@ export default function DetailPage() {
       {recording.error && <p className="error-text">{recording.error}</p>}
       {error && <p className="error-text">{error}</p>}
       {summary && <p className="muted">{summary}</p>}
-      {debugLog.length > 0 && (
-        <div style={{ marginTop: 4 }}>
-          <button type="button" className="link" onClick={() => setShowDebug((v) => !v)}>
-            {showDebug ? "hide debug" : `debug (${debugLog.length})`}
-          </button>
-          {showDebug && (
-            <pre className="partial-preview card" style={{ padding: "10px 12px" }}>
-              {debugLog.join("\n")}
-            </pre>
-          )}
-        </div>
-      )}
 
       {(state === "decoding" || state === "running") && (
         <div className="card" style={{ marginBottom: 16 }}>

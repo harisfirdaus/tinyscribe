@@ -9,7 +9,6 @@ export type WorkerRequest =
   | { type: "cancel" };
 
 export type WorkerResponse =
-  | { type: "info"; text: string }
   | { type: "status"; stage: "loading-model" | "transcribing"; progress: number }
   | { type: "partial"; text: string }
   | { type: "live"; text: string }
@@ -24,7 +23,7 @@ export type WorkerResponse =
   | { type: "error"; message: string };
 
 const post = (res: WorkerResponse) => (self as unknown as Worker).postMessage(res);
-const postInfo = (text: string) => post({ type: "info", text });
+const postInfo = (text: string) => console.log("[tinyasr]", text);
 const now = () => performance.now() / 1000;
 
 const BEAM = 1;

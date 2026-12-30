@@ -18,7 +18,6 @@ export function spawnTranscriber(
   language: string,
   onProgress: (p: TranscribeProgress) => void,
   threadsOverride?: number,
-  onInfo?: (text: string) => void,
 ): Promise<TranscribeResult> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL("../worker/transcribe.worker.ts", import.meta.url), {
@@ -27,9 +26,7 @@ export function spawnTranscriber(
 
     worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
       const msg = event.data;
-      if (msg.type === "info") {
-        onInfo?.(msg.text);
-      } else if (msg.type === "status") {
+      if (msg.type === "status") {
         onProgress({ stage: msg.stage, progress: msg.progress });
       } else if (msg.type === "partial") {
         onProgress({ stage: "transcribing", progress: 1, partialText: msg.text });
