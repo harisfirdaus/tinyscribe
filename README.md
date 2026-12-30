@@ -1,6 +1,6 @@
 # TinyScribe
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/YOUR_USERNAME/tinyscribe)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/harisfirdaus/tinyscribe)
 
 Self-hosted audio transcription that runs **100% in the browser** — powered by [TinyASR](https://github.com/dkaraush/tinyasr) (quantized INT4 models, ~30 MB per language, on-demand) and [Silero VAD](https://github.com/snakers4/silero-vad). Audio is stored in **Cloudflare R2**, transcripts in **D1**; the server never touches an AI API.
 
@@ -10,10 +10,9 @@ Features: upload or record audio live, on-device transcription with word-level t
 
 ### One-click (Deploy to Cloudflare)
 
-1. Replace `YOUR_USERNAME` in the button above with your GitHub username (after pushing this repo).
-2. Click the button — Cloudflare clones the repo, provisions **D1 + R2**, builds and deploys.
-3. In the Cloudflare dashboard, open **Zero Trust → Access → Applications** and protect the generated `*.pages.dev` domain with an email policy (recommended — the API has no other auth).
-4. Open the site: the D1 schema is bootstrapped automatically on the first API request.
+1. Click the button — Cloudflare clones the repo, provisions **D1 + R2**, builds and deploys.
+2. In the Cloudflare dashboard, open **Zero Trust → Access → Applications** and protect the generated `*.pages.dev` domain with an email policy (recommended — the API has no other auth).
+3. Open the site: the D1 schema is bootstrapped automatically on the first API request.
 
 ### Manual (wrangler CLI)
 
