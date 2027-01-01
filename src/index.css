@@ -207,6 +207,15 @@ h1 {
   color: var(--err);
 }
 
+.srt-btn {
+  width: auto;
+  padding: 0 10px;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
 .recording-meta {
   font-size: 14px;
   color: var(--muted);

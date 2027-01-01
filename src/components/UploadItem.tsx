@@ -62,7 +62,7 @@ export default function UploadItem({ onDone }: { onDone: () => void }) {
         >
           Choose audio…
         </button>
-        <span className="muted">mp3, m4a, wav, ogg, webm — max 100 MB · transcribed in the browser</span>
+        <span className="muted">mp3, m4a, wav, ogg, webm — max 100 MB</span>
       </div>
       {(state === "uploading" || state === "finishing") && (
         <div style={{ marginTop: 12 }}>

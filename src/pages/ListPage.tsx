@@ -81,7 +81,6 @@ export default function ListPage() {
         <div className="brand-col">
           <div className="brand">
             <h1>TinyScribe</h1>
-            <span className="badge">speech to text</span>
           </div>
           <div className="muted tagline">Transcribe audio, 100% in the browser</div>
         </div>
@@ -140,8 +139,9 @@ export default function ListPage() {
                   title="Download SRT"
                   aria-label="Download SRT"
                 >
-                  <button type="button" className="icon-btn">
-                    <DownloadIcon size={15} />
+                  <button type="button" className="icon-btn srt-btn">
+                    <DownloadIcon size={14} />
+                    SRT
                   </button>
                 </a>
               )}
