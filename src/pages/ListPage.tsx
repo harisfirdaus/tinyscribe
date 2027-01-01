@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
 import type { Recording } from "../lib/types";
+import { langLabel } from "../lib/models";
 import UploadItem from "../components/UploadItem";
 import RecorderCard from "../components/RecorderCard";
 import Footer from "../components/Footer";
 import ThemeToggle from "../components/ThemeToggle";
-import { langLabel } from "../lib/models";
+import { DownloadIcon, SpeakerIcon, TrashIcon } from "../components/icons";
 
 const PAGE_SIZE = 20;
 
@@ -20,11 +21,21 @@ function fmtDate(ms: number): string {
   return new Date(ms).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 }
 
+function fmtClock(s: number): string {
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = Math.floor(s % 60);
+  return h > 0
+    ? `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`
+    : `${m}:${String(sec).padStart(2, "0")}`;
+}
+
 export default function ListPage() {
   const [recordings, setRecordings] = useState<Recording[] | null>(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [error, setError] = useState<string | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
   const refresh = useCallback(() => {
     api
@@ -77,42 +88,73 @@ export default function ListPage() {
         <ThemeToggle />
       </div>
 
-      <RecorderCard onSaved={refresh} />
-
-      <UploadItem onDone={refresh} />
+      <div className="card add-recording">
+        <div className="add-recording-grid">
+          <RecorderCard onSaved={refresh} />
+          <div className="add-recording-divider" />
+          <UploadItem onDone={refresh} />
+        </div>
+      </div>
 
       {error && <p className="error-text">{error}</p>}
       {!recordings && !error && <p className="muted">loading…</p>}
 
       {recordings && recordings.length === 0 && (
-        <p className="muted">No recordings yet. Upload audio to get started.</p>
+        <p className="muted">No recordings yet. Record or upload audio to get started.</p>
       )}
 
       <div className="recording-list">
         {visible.map((r) => (
-          <div key={r.id} className="card recording-item">
-            <Link to={`/r/${r.id}`} style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 500, display: "flex", gap: 8, alignItems: "center" }}>
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {r.title}
-                </span>
+          <div
+            key={r.id}
+            className="card recording-item"
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate(`/r/${r.id}`)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "BUTTON") {
+                navigate(`/r/${r.id}`);
+              }
+            }}
+          >
+            <div className="recording-avatar">
+              <SpeakerIcon size={15} />
+            </div>
+            <div className="recording-main">
+              <div className="recording-title-row">
+                <span className="recording-title">{r.title}</span>
                 <span className={`badge badge-${r.status}`}>{r.status}</span>
+                {r.duration_s != null && <span className="badge">{fmtClock(r.duration_s)}</span>}
               </div>
               <div className="recording-meta">
                 {r.interviewee && <strong style={{ fontWeight: 500 }}>{r.interviewee} · </strong>}
                 {fmtDate(r.created_at)} · {fmtBytes(r.size_bytes)}
-                {r.duration_s != null && ` · ${Math.round(r.duration_s)}s`}
                 {r.language && ` · ${langLabel(r.language)}`}
               </div>
-            </Link>
-            {r.status === "done" && (
-              <a href={`/api/recordings/${r.id}/export?format=srt`} download>
-                <button type="button">SRT</button>
-              </a>
-            )}
-            <button type="button" className="danger" onClick={() => remove(r.id)}>
-              Delete
-            </button>
+            </div>
+            <div className="recording-actions" onClick={(e) => e.stopPropagation()}>
+              {r.status === "done" && (
+                <a
+                  href={`/api/recordings/${r.id}/export?format=srt`}
+                  download
+                  title="Download SRT"
+                  aria-label="Download SRT"
+                >
+                  <button type="button" className="icon-btn">
+                    <DownloadIcon size={15} />
+                  </button>
+                </a>
+              )}
+              <button
+                type="button"
+                className="icon-btn danger"
+                title="Delete"
+                aria-label="Delete recording"
+                onClick={() => void remove(r.id)}
+              >
+                <TrashIcon size={15} />
+              </button>
+            </div>
           </div>
         ))}
       </div>

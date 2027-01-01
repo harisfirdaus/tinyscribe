@@ -40,7 +40,7 @@ export default function UploadItem({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div className="card" style={{ marginBottom: 24 }}>
+    <div className="upload-pane">
       <div className="upload-row">
         <input
           ref={inputRef}

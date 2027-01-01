@@ -235,7 +235,7 @@ export default function RecorderCard({ onSaved }: { onSaved: () => void }) {
   };
 
   return (
-    <div className="card" style={{ marginBottom: 24 }}>
+    <div className="recorder-pane">
       {phase === "idle" || phase === "error" ? (
         <div className="upload-row">
           <button type="button" className="primary" onClick={() => void start()}>
