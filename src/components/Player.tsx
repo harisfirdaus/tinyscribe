@@ -244,8 +244,43 @@ export default function Player({
     void audio.play();
   };
 
-  let wordCursor = 0;
   const currentMatchWord = matches.size > 0 ? [...matches][Math.min(matchIdx, matches.size - 1)] : -1;
+
+  const segmentWordLists = useMemo(() => {
+    if (!transcript) return [];
+    const lists: { word: { w: string; s: number; e: number }; index: number }[][] = [];
+    let cursor = 0;
+    for (const seg of transcript.segments) {
+      const list: { word: { w: string; s: number; e: number }; index: number }[] = [];
+      while (
+        cursor < transcript.words.length &&
+        transcript.words[cursor].s < seg.end + 0.001 &&
+        transcript.words[cursor].e > seg.start - 0.001
+      ) {
+        list.push({ word: transcript.words[cursor], index: cursor });
+        cursor++;
+      }
+      lists.push(list);
+    }
+    return lists;
+  }, [transcript]);
+
+  // Paragraf tampilan: segmen yang terpotong paksa di tengah kalimat (tanpa
+  // tanda baca akhir) digabung mengalir; pemisahan paragraf tetap mengikuti
+  // akhir kalimat.
+  const paragraphs = useMemo(() => {
+    if (!transcript) return [];
+    const groups: number[][] = [];
+    let current: number[] = [];
+    transcript.segments.forEach((seg, si) => {
+      current.push(si);
+      if (/[.!?。！？…"”]$/.test(seg.text.trim()) || si === transcript.segments.length - 1) {
+        groups.push(current);
+        current = [];
+      }
+    });
+    return groups;
+  }, [transcript]);
 
   const copyTranscript = async () => {
     try {
@@ -366,36 +401,26 @@ export default function Player({
             )}
           </div>
           <div className="transcript-text">
-            {transcript.segments.map((seg, si) => {
-            const segWords: { word: { w: string; s: number; e: number }; index: number }[] = [];
-            while (
-              wordCursor < transcript.words.length &&
-              transcript.words[wordCursor].s < seg.end + 0.001 &&
-              transcript.words[wordCursor].e > seg.start - 0.001
-            ) {
-              segWords.push({ word: transcript.words[wordCursor], index: wordCursor });
-              wordCursor++;
-            }
-            const render = segWords.length > 0 ? segWords : null;
-            return (
-              <p className="segment" key={si}>
-                {render
-                  ? render.map(({ word, index }) => (
-                      <span
-                        key={index}
-                        ref={index === active ? activeRef : undefined}
-                        className={`word${index === active ? " active" : ""}${
+            {paragraphs.map((group, pi) => (
+              <p className="segment" key={pi}>
+                {group.map((si) => {
+                  const list = segmentWordLists[si] ?? [];
+                  if (list.length === 0) return transcript.segments[si].text + " ";
+                  return list.map(({ word, index }) => (
+                    <span
+                      key={index}
+                      ref={index === active ? activeRef : undefined}
+                      className={`word${index === active ? " active" : ""}${
                         matches.has(index) ? " match" : ""
                       }${matches.size > 0 && index === currentMatchWord ? " match-current" : ""}`}
-                        onClick={() => seekToWord(word.s)}
-                      >
-                        {word.w}{" "}
-                      </span>
-                    ))
-                  : seg.text}
+                      onClick={() => seekToWord(word.s)}
+                    >
+                      {word.w}{" "}
+                    </span>
+                  ));
+                })}
               </p>
-            );
-          })}
+            ))}
           </div>
           </div>
           <p className="kbd-hint">
