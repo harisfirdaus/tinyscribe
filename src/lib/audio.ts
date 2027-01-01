@@ -3,6 +3,27 @@ export type DecodedAudio = {
   duration: number;
 };
 
+export function computePeaks(pcm: Float32Array, buckets = 1200): Float32Array {
+  const out = new Float32Array(buckets);
+  const size = Math.max(1, Math.floor(pcm.length / buckets));
+  let globalMax = 0;
+  for (let i = 0; i < buckets; i++) {
+    const from = i * size;
+    const to = Math.min(pcm.length, from + size);
+    let m = 0;
+    for (let j = from; j < to; j++) {
+      const v = Math.abs(pcm[j]);
+      if (v > m) m = v;
+    }
+    out[i] = m;
+    if (m > globalMax) globalMax = m;
+  }
+  if (globalMax > 0) {
+    for (let i = 0; i < buckets; i++) out[i] /= globalMax;
+  }
+  return out;
+}
+
 export async function decodeToPcm16k(file: Blob): Promise<DecodedAudio> {
   const arrayBuffer = await file.arrayBuffer();
   const decodeCtx = new AudioContext();

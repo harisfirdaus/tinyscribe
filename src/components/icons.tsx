@@ -72,3 +72,20 @@ export function MoonIcon({ size = 16 }: IconProps) {
     </svg>
   );
 }
+
+export function PlayIcon({ size = 16 }: IconProps) {
+  return (
+    <svg {...base(size)} fill="currentColor" stroke="none">
+      <path d="M8 5.5v13l11-6.5Z" />
+    </svg>
+  );
+}
+
+export function PauseIcon({ size = 16 }: IconProps) {
+  return (
+    <svg {...base(size)} fill="currentColor" stroke="none">
+      <rect x="6" y="5" width="4" height="14" rx="1" />
+      <rect x="14" y="5" width="4" height="14" rx="1" />
+    </svg>
+  );
+}
