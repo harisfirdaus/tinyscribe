@@ -295,7 +295,11 @@ export default function DetailPage() {
         </div>
       )}
 
-      <Player audioSrc={`/api/recordings/${id}/audio`} transcript={hasTranscript ? recording.transcript : null} />
+      <Player
+        audioSrc={`/api/recordings/${id}/audio`}
+        transcript={hasTranscript ? recording.transcript : null}
+        recordingId={id}
+      />
 
       {!hasTranscript && (
         <div className="card">

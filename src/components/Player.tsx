@@ -33,7 +33,15 @@ function findActiveWordIndex(words: { s: number; e: number }[], time: number): n
   return result;
 }
 
-export default function Player({ audioSrc, transcript }: { audioSrc: string; transcript: Transcript | null }) {
+export default function Player({
+  audioSrc,
+  transcript,
+  recordingId,
+}: {
+  audioSrc: string;
+  transcript: Transcript | null;
+  recordingId?: string;
+}) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const activeRef = useRef<HTMLSpanElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -80,19 +88,42 @@ export default function Player({ audioSrc, transcript }: { audioSrc: string; tra
     let alive = true;
     setPeaks(null);
     setDecodedDuration(0);
+    const cacheKey = recordingId ? `tinyscribe.peaks.${recordingId}` : null;
+    if (cacheKey) {
+      try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+          setPeaks(new Float32Array(JSON.parse(cached)));
+          return;
+        }
+      } catch {
+        /* fall through to compute */
+      }
+    }
     fetch(audioSrc)
       .then((r) => r.blob())
       .then((b) => decodeToPcm16k(b))
       .then(({ pcm, duration: d }) => {
         if (!alive) return;
-        setPeaks(computePeaks(pcm));
+        const arr = computePeaks(pcm);
+        setPeaks(arr);
         setDecodedDuration(d);
+        if (cacheKey) {
+          try {
+            localStorage.setItem(
+              cacheKey,
+              JSON.stringify(Array.from(arr, (v) => Math.round(v * 1000) / 1000))
+            );
+          } catch {
+            /* storage full — peaks will just be recomputed next time */
+          }
+        }
       })
       .catch(() => undefined);
     return () => {
       alive = false;
     };
-  }, [audioSrc]);
+  }, [audioSrc, recordingId]);
 
   const onTimeUpdate = () => {
     const audio = audioRef.current;
