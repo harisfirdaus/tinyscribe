@@ -1,6 +1,6 @@
 # TinyScribe DESIGN.md
 # Berdasarkan analisis design system ElevenLabs (VoltAgent/awesome-design-md)
-# Substitute font display: EB Garamond (Waldenburg terlisensi) weight 300
+# Substitute font display: Lora weight 500 (Waldenburg terlisensi; aslinya weight 300)
 
 version: alpha
 name: TinyScribe-design
@@ -35,9 +35,9 @@ colors:
   semantic-success: "#16a34a"
 
 typography:
-  display-lg: { fontFamily: "'EB Garamond', 'Times New Roman', serif", fontSize: 36px, fontWeight: 300, lineHeight: 1.17, letterSpacing: -0.36px }
-  display-md: { fontFamily: "'EB Garamond', serif", fontSize: 32px, fontWeight: 300, lineHeight: 1.13, letterSpacing: -0.32px }
-  display-sm: { fontFamily: "'EB Garamond', serif", fontSize: 24px, fontWeight: 300, lineHeight: 1.2, letterSpacing: 0 }
+  display-lg: { fontFamily: "'Lora', 'Times New Roman', serif", fontSize: 36px, fontWeight: 500, lineHeight: 1.17, letterSpacing: -0.36px }
+  display-md: { fontFamily: "'Lora', serif", fontSize: 32px, fontWeight: 500, lineHeight: 1.13, letterSpacing: -0.32px }
+  display-sm: { fontFamily: "'Lora', serif", fontSize: 24px, fontWeight: 500, lineHeight: 1.2, letterSpacing: 0 }
   title-md: { fontFamily: "'Inter', sans-serif", fontSize: 20px, fontWeight: 500, lineHeight: 1.35, letterSpacing: 0 }
   title-sm: { fontFamily: "'Inter', sans-serif", fontSize: 18px, fontWeight: 500, lineHeight: 1.44, letterSpacing: 0.18px }
   body-md: { fontFamily: "'Inter', sans-serif", fontSize: 16px, fontWeight: 400, lineHeight: 1.5, letterSpacing: 0.16px }
