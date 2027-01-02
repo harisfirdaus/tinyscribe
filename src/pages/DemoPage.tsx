@@ -24,6 +24,7 @@ export default function DemoPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [lang, setLang] = useState("id");
   const [recorderBusy, setRecorderBusy] = useState(false);
+  const [tab, setTab] = useState<"record" | "upload">("record");
   const lastRecordIdRef = useRef<string | null>(null);
   const itemsRef = useRef<DemoItem[]>([]);
   itemsRef.current = items;
@@ -120,8 +121,21 @@ export default function DemoPage() {
       <div className="card add-rec">
         <div className="add-rec-head">
           <div className="tabs">
-            <button type="button" className="tab-btn active" disabled={recorderBusy}>
+            <button
+              type="button"
+              className={`tab-btn${tab === "record" ? " active" : ""}`}
+              disabled={recorderBusy}
+              onClick={() => setTab("record")}
+            >
               <MicIcon size={14} /> Record Live
+            </button>
+            <button
+              type="button"
+              className={`tab-btn${tab === "upload" ? " active" : ""}`}
+              disabled={recorderBusy}
+              onClick={() => setTab("upload")}
+            >
+              <DownloadIcon size={14} /> Upload Audio
             </button>
           </div>
           <div className="add-rec-lang">
@@ -139,15 +153,17 @@ export default function DemoPage() {
             </select>
           </div>
         </div>
-        <RecorderCard
-          lang={lang}
-          demo
-          onDemoDraft={onDemoDraft}
-          onDemoFinal={onDemoFinal}
-          onBusyChange={setRecorderBusy}
-        />
-        <div className="add-rec-divider" />
-        <UploadItem demo lang={lang} onDemoResult={onDemoUpload} />
+        {tab === "record" ? (
+          <RecorderCard
+            lang={lang}
+            demo
+            onDemoDraft={onDemoDraft}
+            onDemoFinal={onDemoFinal}
+            onBusyChange={setRecorderBusy}
+          />
+        ) : (
+          <UploadItem demo lang={lang} onDemoResult={onDemoUpload} />
+        )}
       </div>
 
       {items.length > 0 && (
