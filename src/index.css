@@ -126,6 +126,31 @@ h1 {
   padding: 16px 20px;
 }
 
+.add-rec-divider {
+  height: 1px;
+  background: var(--hairline-soft);
+  margin: 16px 0;
+}
+
+.demo-banner {
+  background: var(--surface-strong);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-xl);
+  padding: 10px 16px;
+  font-size: 14px;
+  color: var(--body);
+  margin-bottom: 20px;
+}
+
+.demo-banner a {
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.demo-banner strong {
+  color: var(--ink);
+}
+
 .add-rec-head {
   display: flex;
   align-items: center;

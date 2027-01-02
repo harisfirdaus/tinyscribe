@@ -22,14 +22,34 @@ function fmtClock(s: number): string {
   return `${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
+export type DemoDraftPayload = {
+  blob: Blob;
+  transcript: Transcript;
+  duration: number;
+  lang: string;
+};
+
+export type DemoFinalPayload = {
+  transcript: Transcript;
+  duration: number;
+  lang: string;
+  modelFile: string;
+};
+
 export default function RecorderCard({
   lang,
   onSaved,
   onBusyChange,
+  demo,
+  onDemoDraft,
+  onDemoFinal,
 }: {
   lang: string;
-  onSaved: () => void;
+  onSaved?: () => void;
   onBusyChange?: (busy: boolean) => void;
+  demo?: boolean;
+  onDemoDraft?: (p: DemoDraftPayload) => void;
+  onDemoFinal?: (p: DemoFinalPayload) => void;
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [liveText, setLiveText] = useState("");
@@ -84,6 +104,27 @@ export default function RecorderCard({
   useEffect(() => () => hardReset(), []);
 
   const doSave = async () => {
+    if (demo) {
+      const blob = new Blob(chunksRef.current, { type: mimeRef.current });
+      const draft = draftRef.current;
+      if (draft && draft.words.length > 0) {
+        onDemoDraft?.({ blob, transcript: draft, duration: secondsRef.current, lang });
+      } else {
+        onDemoDraft?.({
+          blob,
+          transcript: { text: "", words: [], segments: [] },
+          duration: secondsRef.current,
+          lang,
+        });
+      }
+      setPhase("refining");
+      const worker = workerRef.current;
+      if (worker) {
+        worker.postMessage({ type: "transcribe", pcm: concatPcm(pcmRef.current).buffer, language: lang });
+      }
+      return;
+    }
+
     const blob = new Blob(chunksRef.current, { type: mimeRef.current });
     const ext = mimeRef.current.includes("ogg") ? "ogg" : "webm";
     const file = new File([blob], `recording-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.${ext}`, {
@@ -107,7 +148,7 @@ export default function RecorderCard({
           model_version: "live-draft",
         });
       }
-      onSaved();
+      onSaved?.();
       setPhase("refining");
 
       const worker = workerRef.current!;
@@ -145,6 +186,17 @@ export default function RecorderCard({
     } else if (msg.type === "status") {
       if (msg.stage === "transcribing") setRefineProgress(msg.progress);
     } else if (msg.type === "done") {
+      if (demo) {
+        onDemoFinal?.({
+          transcript: msg.transcript,
+          duration: secondsRef.current,
+          lang: msg.lang,
+          modelFile: msg.modelFile,
+        });
+        setPhase("done");
+        hardReset();
+        return;
+      }
       const id = idRef.current;
       if (id) {
         void api
@@ -159,7 +211,7 @@ export default function RecorderCard({
           .then(() => {
             setPhase("done");
             setSavedId(id);
-            onSaved();
+            onSaved?.();
             hardReset();
           })
           .catch((e) => {

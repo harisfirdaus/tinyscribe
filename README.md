@@ -1,5 +1,6 @@
 # TinyScribe
 
+[![Try the live demo](https://img.shields.io/badge/▶-Try_the_live_demo-143d2c)](https://tinyscribe.pages.dev/demo)
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/harisfirdaus/tinyscribe)
 
 Self-hosted audio transcription that runs **100% in the browser** — powered by [TinyASR](https://github.com/dkaraush/tinyasr) (quantized INT4 models, ~30 MB per language, on-demand) and [Silero VAD](https://github.com/snakers4/silero-vad). Audio is stored in **Cloudflare R2**, transcripts in **D1**; the server never touches an AI API.
@@ -8,10 +9,14 @@ Features: upload or record audio live, on-device transcription with word-level t
 
 ## Deploy
 
+### Live demo
+
+`/demo` is a self-contained playground: record or upload audio, transcribe it fully in the browser (in-memory results only, nothing is stored). It needs no D1/R2 — but if you protect your deployment with Cloudflare Access, add a **Bypass** policy for the path `/demo*` so visitors can try it.
+
 ### One-click (Deploy to Cloudflare)
 
 1. Click the button — Cloudflare clones the repo, provisions **D1 + R2**, builds and deploys.
-2. In the Cloudflare dashboard, open **Zero Trust → Access → Applications** and protect the generated `*.pages.dev` domain with an email policy (recommended — the API has no other auth).
+2. In the Cloudflare dashboard, open **Zero Trust → Access → Applications** and protect the generated `*.pages.dev` domain with an email policy (recommended — the API has no other auth). To keep the `/demo` playground public, add a higher-priority **Bypass** policy for `/demo*`.
 3. Open the site: the D1 schema is bootstrapped automatically on the first API request.
 
 ### Manual (wrangler CLI)
