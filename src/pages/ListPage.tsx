@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
 import type { Recording } from "../lib/types";
-import { langLabel } from "../lib/models";
+import { MODELS, langLabel } from "../lib/models";
 import UploadItem from "../components/UploadItem";
 import RecorderCard from "../components/RecorderCard";
 import Footer from "../components/Footer";
 import ThemeToggle from "../components/ThemeToggle";
-import { DownloadIcon, SpeakerIcon, TrashIcon } from "../components/icons";
+import { DownloadIcon, ListIcon, LockIcon, MicIcon, SpeakerIcon, TrashIcon } from "../components/icons";
+import LogoMark from "../components/LogoMark";
 
 const PAGE_SIZE = 20;
 
@@ -36,6 +37,9 @@ export default function ListPage() {
   const [error, setError] = useState<string | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const [tab, setTab] = useState<"record" | "upload">("record");
+  const [lang, setLang] = useState("id");
+  const [recorderBusy, setRecorderBusy] = useState(false);
 
   const refresh = useCallback(() => {
     api
@@ -77,23 +81,68 @@ export default function ListPage() {
 
   return (
     <div className="container">
-      <div className="topbar">
+      <div className="brand-row">
+        <LogoMark />
         <div className="brand-col">
-          <div className="brand">
-            <h1>TinyScribe</h1>
-          </div>
+          <h1>TinyScribe</h1>
           <div className="muted tagline">Transcribe audio, 100% in the browser</div>
         </div>
-        <ThemeToggle />
-      </div>
-
-      <div className="card add-recording">
-        <div className="add-recording-grid">
-          <RecorderCard onSaved={refresh} />
-          <div className="add-recording-divider" />
-          <UploadItem onDone={refresh} />
+        <div className="brand-actions">
+          <span className="privacy-badge">
+            <LockIcon size={12} /> Local · Private
+          </span>
+          <ThemeToggle />
         </div>
       </div>
+
+      <div className="card add-rec">
+        <div className="add-rec-head">
+          <div className="tabs">
+            <button
+              type="button"
+              className={`tab-btn${tab === "record" ? " active" : ""}`}
+              disabled={recorderBusy}
+              onClick={() => setTab("record")}
+            >
+              <MicIcon size={14} /> Record Live
+            </button>
+            <button
+              type="button"
+              className={`tab-btn${tab === "upload" ? " active" : ""}`}
+              disabled={recorderBusy}
+              onClick={() => setTab("upload")}
+            >
+              <DownloadIcon size={14} /> Upload Audio
+            </button>
+          </div>
+          <div className="add-rec-lang">
+            <span className="add-rec-lang-label">Language</span>
+            <select className="lang-select" value={lang} onChange={(e) => setLang(e.target.value)} aria-label="Language">
+              {MODELS.map((m) => (
+                <optgroup key={m.file} label={m.name}>
+                  {m.langs.map((l) => (
+                    <option key={l} value={l}>
+                      {langLabel(l)}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </div>
+        </div>
+        {tab === "record" ? (
+          <RecorderCard lang={lang} onSaved={refresh} onBusyChange={setRecorderBusy} />
+        ) : (
+          <UploadItem onDone={refresh} />
+        )}
+      </div>
+
+      {recordings && recordings.length > 0 && (
+        <div className="section-head">
+          <h2>Transcriptions</h2>
+          <span className="item-count">{recordings.length} item{recordings.length === 1 ? "" : "s"}</span>
+        </div>
+      )}
 
       {error && <p className="error-text">{error}</p>}
       {!recordings && !error && <p className="muted">loading…</p>}
@@ -133,15 +182,24 @@ export default function ListPage() {
             </div>
             <div className="recording-actions" onClick={(e) => e.stopPropagation()}>
               {r.status === "done" && (
+                <button
+                  type="button"
+                  className="preview-btn"
+                  title="Open transcript preview"
+                  onClick={() => navigate(`/r/${r.id}`)}
+                >
+                  <ListIcon size={13} /> Preview
+                </button>
+              )}
+              {r.status === "done" && (
                 <a
                   href={`/api/recordings/${r.id}/export?format=srt`}
                   download
                   title="Download SRT"
                   aria-label="Download SRT"
                 >
-                  <button type="button" className="icon-btn srt-btn">
-                    <DownloadIcon size={14} />
-                    SRT
+                  <button type="button" className="srt-btn">
+                    <DownloadIcon size={13} /> SRT
                   </button>
                 </a>
               )}

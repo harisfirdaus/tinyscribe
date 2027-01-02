@@ -143,3 +143,31 @@ export function SpeakerIcon({ size = 16 }: IconProps) {
     </svg>
   );
 }
+
+export function LockIcon({ size = 14 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
+  );
+}
+
+export function MicIcon({ size = 14 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <rect x="9" y="2" width="6" height="12" rx="3" />
+      <path d="M5 10v1a7 7 0 0 0 14 0v-1" />
+      <path d="M12 18v4" />
+    </svg>
+  );
+}
+
+export function ListIcon({ size = 14 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M8 6h13M8 12h13M8 18h13" />
+      <path d="M3 6h.01M3 12h.01M3 18h.01" />
+    </svg>
+  );
+}

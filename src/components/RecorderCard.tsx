@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
-import { MODELS, langLabel } from "../lib/models";
 import type { Transcript } from "../lib/types";
 import type { WorkerResponse } from "../worker/transcribe.worker";
 
@@ -23,14 +22,21 @@ function fmtClock(s: number): string {
   return `${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export default function RecorderCard({ onSaved }: { onSaved: () => void }) {
+export default function RecorderCard({
+  lang,
+  onSaved,
+  onBusyChange,
+}: {
+  lang: string;
+  onSaved: () => void;
+  onBusyChange?: (busy: boolean) => void;
+}) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [liveText, setLiveText] = useState("");
   const [seconds, setSeconds] = useState(0);
   const [refineProgress, setRefineProgress] = useState(0);
   const [savedId, setSavedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [lang, setLang] = useState("id");
 
   const workerRef = useRef<Worker | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -45,6 +51,10 @@ export default function RecorderCard({ onSaved }: { onSaved: () => void }) {
   const draftRef = useRef<Transcript | null>(null);
   const idRef = useRef<string | null>(null);
   const mimeRef = useRef("audio/webm");
+
+  useEffect(() => {
+    onBusyChange?.(phase === "requesting" || phase === "recording" || phase === "saving" || phase === "refining");
+  }, [phase, onBusyChange]);
 
   const cleanupAudio = () => {
     if (timerRef.current) {
@@ -234,64 +244,49 @@ export default function RecorderCard({ onSaved }: { onSaved: () => void }) {
     cleanupAudio();
   };
 
+  const panel = (title: string, sub: string, recording: boolean) => (
+    <div className="recorder-panel">
+      <button
+        type="button"
+        className="primary rec-btn"
+        onClick={recording ? stop : () => void start()}
+      >
+        <span className={recording ? "rec-dot tiny stop" : "rec-dot tiny"} />
+        {recording ? "Stop" : "Record"}
+      </button>
+      <div className="rec-panel-text">
+        <div className="rec-panel-title">{title}</div>
+        <div className="muted rec-panel-sub">{sub}</div>
+      </div>
+      <div className={`eq${recording ? " on" : ""}`}>
+        <span /><span /><span /><span /><span /><span /><span />
+      </div>
+      <span className="rec-timer">{fmtClock(seconds)}</span>
+    </div>
+  );
+
   return (
     <div className="recorder-pane">
-      {phase === "idle" || phase === "error" ? (
-        <div className="upload-row">
-          <button type="button" className="primary" onClick={() => void start()}>
-            <span style={{ color: "var(--err)", marginRight: 6 }}>●</span> Record
-          </button>
-          <select
-            className="lang-select"
-            style={{ minWidth: 220 }}
-            value={lang}
-            onChange={(e) => setLang(e.target.value)}
-            aria-label="Language"
-          >
-            {MODELS.map((m) => (
-              <optgroup key={m.file} label={m.name}>
-                {m.langs.map((l) => (
-                  <option key={l} value={l}>
-                    {langLabel(l)}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-          <span className="muted">live transcription, saved on stop</span>
+      {(phase === "idle" || phase === "error") &&
+        panel(phase === "error" ? "microphone error" : "Ready to capture microphone", "live transcription, saved on stop", false)}
+
+      {phase === "requesting" &&
+        panel("starting…", "microphone + model loading", false)}
+
+      {phase === "recording" && panel(fmtClock(seconds), "recording — live transcript below", true)}
+
+      {phase === "saving" && panel("saving…", "uploading audio to storage", false)}
+
+      {phase === "refining" && panel(`refining… ${Math.round(refineProgress * 100)}%`, "second pass on the recording", false)}
+
+      {(phase === "recording" || phase === "saving") && (
+        <div className="partial-preview card" style={{ marginTop: 12, padding: "10px 12px", minHeight: 48 }}>
+          {liveText || <span className="muted">live transcript appears here…</span>}
         </div>
-      ) : null}
-
-      {phase === "requesting" && <p className="muted">starting microphone and loading model…</p>}
-
-      {phase === "recording" && (
-        <>
-          <div className="rec-row">
-            <span className="rec-dot" />
-            <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>{fmtClock(seconds)}</span>
-            <button type="button" className="danger" onClick={stop}>
-              ■ Stop &amp; save
-            </button>
-          </div>
-          <div className="partial-preview card" style={{ marginTop: 12, padding: "10px 12px", minHeight: 60 }}>
-            {liveText || <span className="muted">live transcript appears here…</span>}
-          </div>
-        </>
-      )}
-
-      {phase === "saving" && <p className="muted">saving recording…</p>}
-
-      {phase === "refining" && (
-        <>
-          <p className="muted">saved — refining transcript (second pass)… {Math.round(refineProgress * 100)}%</p>
-          <div className="progress-bar" style={{ marginTop: 8 }}>
-            <div style={{ width: `${Math.round(refineProgress * 100)}%` }} />
-          </div>
-        </>
       )}
 
       {phase === "done" && (
-        <p className="muted">
+        <p className="muted" style={{ margin: 0 }}>
           saved and refined.{" "}
           {savedId && (
             <Link to={`/r/${savedId}`} style={{ color: "var(--primary)", fontWeight: 500 }}>
@@ -301,7 +296,7 @@ export default function RecorderCard({ onSaved }: { onSaved: () => void }) {
         </p>
       )}
 
-      {error && <p className="error-text" style={{ marginTop: 10 }}>{error}</p>}
+      {error && <p className="error-text" style={{ marginTop: 10, marginBottom: 0 }}>{error}</p>}
     </div>
   );
 }
