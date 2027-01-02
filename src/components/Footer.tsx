@@ -9,7 +9,10 @@ export default function Footer() {
       <a href="https://github.com/snakers4/silero-vad" target="_blank" rel="noreferrer">
         Silero VAD
       </a>{" "}
-      — speech recognition runs 100% in your browser
+      ·{" "}
+      <a href="https://github.com/harisfirdaus/tinyscribe" target="_blank" rel="noreferrer">
+        ★ Star on GitHub
+      </a>
     </footer>
   );
 }
