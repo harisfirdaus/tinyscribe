@@ -6,8 +6,8 @@ version: alpha
 name: TinyScribe-design
 
 colors:
-  primary: "#292524"
-  primary-active: "#0c0a09"
+  primary: "#143d2c"
+  primary-active: "#0e2b1f"
   ink: "#0c0a09"
   body: "#4e4e4e"
   body-strong: "#292524"
